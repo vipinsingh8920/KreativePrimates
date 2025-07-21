@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1011085706244",
+    "project_id": "kreativeprimates-67789",
+    "storage_bucket": "kreativeprimates-67789.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1011085706244:android:fa56934f591d25c01ce151",
+        "android_client_info": {
+          "package_name": "com.kreativeprimates"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsDkFkOlpsc0xheG7sQlntuQKAC73c53U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

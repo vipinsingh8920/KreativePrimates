@@ -140,7 +140,7 @@ const MultiStepForm = ({setSheetOpen}) => {
 
   const generatePDF = async () => {
     const noData =
-      "<span style='color:gray;font-style:italic;'>No data found</span>";
+      "<span style='color:gray;font-style:italic;'>No data inserted by user!</span>";
     const v = key => {
       const val = formData[key];
       if (val === null || val === undefined) return noData;
@@ -344,16 +344,6 @@ const MultiStepForm = ({setSheetOpen}) => {
             <ScrollView
               //showsVerticalScrollIndicator={false}
               ref={scrollViewRef}>
-              {stepInfo.fields.map((field, idx) => (
-                <CustomInput
-                  key={idx}
-                  placeholder={`Enter ${field.placeholder}`}
-                  value={formData[field.key]}
-                  onChangeText={val =>
-                    setFormData(prev => ({...prev, [field.key]: val}))
-                  }
-                />
-              ))}
               {showMore && index == '0' && (
                 <View>
                   {' '}
@@ -374,6 +364,17 @@ const MultiStepForm = ({setSheetOpen}) => {
                   />
                 </View>
               )}
+
+              {stepInfo.fields.map((field, idx) => (
+                <CustomInput
+                  key={idx}
+                  placeholder={`Enter ${field.placeholder}`}
+                  value={formData[field.key]}
+                  onChangeText={val =>
+                    setFormData(prev => ({...prev, [field.key]: val}))
+                  }
+                />
+              ))}
             </ScrollView>
 
             {index == '0' && (
@@ -421,6 +422,7 @@ const MultiStepForm = ({setSheetOpen}) => {
 
       <Modal animationType="slide" visible={showPdf}>
         <View style={{flex: 1}}>
+          <View style={{height: 55}} />
           <TouchableOpacity
             onPress={() => setShowPdf(false)}
             style={{zIndex: 99999}}>
@@ -512,11 +514,11 @@ const styles = StyleSheet.create({
   activeDot: {backgroundColor: '#4a90e2', width: 16},
   closeBtn: {
     position: 'absolute',
-    top: 40,
+    top: 17,
     right: 20,
     zIndex: 999,
-    borderRadius: 20,
-    height: responsiveHeight(4),
+    borderRadius: responsiveWidth(8) / 2,
+    height: responsiveWidth(8),
     width: responsiveWidth(8),
     justifyContent: 'center',
     alignItems: 'center',

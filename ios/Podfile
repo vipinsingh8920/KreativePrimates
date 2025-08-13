@@ -35,6 +35,7 @@ target 'KreativePrimates' do
 
 
 
+
   use_frameworks! 
   use_frameworks! :linkage => :static
   $RNFirebaseAsStaticFramework = true

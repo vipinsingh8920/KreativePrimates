@@ -1,8 +1,17 @@
 import React from 'react';
-import {StyleSheet, TextInput, View, TouchableOpacity} from 'react-native';
+import {
+  StyleSheet,
+  TextInput,
+  Text,
+  View,
+  TouchableOpacity,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Feather';
 import COLORS from '../../../component/Colors';
-import {responsiveHeight} from 'react-native-responsive-dimensions';
+import {
+  responsiveFontSize,
+  responsiveHeight,
+} from 'react-native-responsive-dimensions';
 
 const CustomInput = ({
   value,
@@ -13,9 +22,15 @@ const CustomInput = ({
   calendar,
   onCalendarPress,
   editable,
+  label,
 }) => {
   return (
     <View style={styles.container}>
+      {label && (
+        <Text style={{fontSize: responsiveFontSize(2), padding: 5}}>
+          {label}
+        </Text>
+      )}{' '}
       <View
         style={[
           styles.inputWrapper,

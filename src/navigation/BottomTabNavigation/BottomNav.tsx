@@ -14,11 +14,13 @@ import PostJob from '../../main/Jobs/PostJob/PostJob';
 import AllJobs from '../../main/Jobs/ViewJob/AllJobs';
 import LinearGradient from 'react-native-linear-gradient';
 import COLORS from '../../component/Colors';
+import PostedJobs from '../../main/Jobs/PostedJobs/PostedJobs';
 
 const AnimatedIcon = ({name, color, size, focused, label, onPress}) => {
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{scale: withSpring(focused ? 1.2 : 1)}],
   }));
+
 
   return (
     <View style={{height: 'auto', alignItems: 'center'}}>
@@ -37,7 +39,7 @@ const AnimatedIcon = ({name, color, size, focused, label, onPress}) => {
         style={({pressed}) => [
           styles.iconContainer,
           styles.activeBackground,
-          {paddingHorizontal:focused?12:6},
+          {paddingHorizontal: focused ? 12 : 6},
           pressed && {backgroundColor: 'rgba(255,255,255,0.2)'},
         ]}>
         <Animated.View style={animatedStyle}>
@@ -81,8 +83,15 @@ export default function BottomNav({navigation}) {
 
   const screens = [
     {name: 'Home', component: <HomeScreen navigation={navigation} />},
-    {name: 'PostJob', component: <PostJob navigation={navigation} />},
-    {name: 'AllJobs', component: <AllJobs navigation={navigation} />},
+    {name: 'PostJob', component: <PostJob navigation={navigation} pageIndex={pageIndex}/>},
+    {
+      name: 'AllJobs',
+      component: <AllJobs navigation={navigation} pageIndex={pageIndex} />,
+    },
+    {
+      name: 'PostedJobs',
+      component: <PostedJobs navigation={navigation} pageIndex={pageIndex} />,
+    },
   ];
 
   return (
@@ -105,7 +114,8 @@ export default function BottomNav({navigation}) {
           let iconName = 'home-outline';
           if (screen.name === 'PostJob') iconName = 'add-circle-outline';
           else if (screen.name === 'AllJobs') iconName = 'briefcase-outline';
-
+          else if (screen.name === 'PostedJobs')
+            iconName = 'document-text-outline';
           return (
             <AnimatedIcon
               key={idx}
@@ -127,7 +137,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    
+
     paddingVertical: 4,
     borderRadius: 20,
   },
@@ -152,3 +162,6 @@ const styles = StyleSheet.create({
     right: 10,
   },
 });
+
+
+

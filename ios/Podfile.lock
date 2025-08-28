@@ -2849,30 +2849,8 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-document-picker (9.3.1):
-    - DoubleConversion
-    - glog
-    - hermes-engine
-    - RCT-Folly (= 2024.11.18.00)
-    - RCTRequired
-    - RCTTypeSafety
+  - react-native-document-picker (8.1.3):
     - React-Core
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-hermes
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/bridging
-    - ReactCommon/turbomodule/core
-    - Yoga
   - react-native-get-random-values (1.11.0):
     - React-Core
   - react-native-html-to-pdf (0.12.0):
@@ -4275,7 +4253,7 @@ SPEC CHECKSUMS:
   react-native-blob-util: e032f2a9d5779aa94934139a60fe5ed6c5071328
   react-native-create-thumbnail: 733160dca9a548262e1030e7fcdae90a93d203ca
   react-native-date-picker: f32731b68a859d91282cdf77f4c74f4d0105730d
-  react-native-document-picker: 0eb4bc05e780c799870bfb5c26572ecedfb9fe44
+  react-native-document-picker: ec4aee98788d7c9ebe43715d3082ff7a783e17b9
   react-native-get-random-values: d16467cf726c618e9c7a8c3c39c31faa2244bbba
   react-native-html-to-pdf: 7a49e6c58ac5221bcc093027b195f4b214f27a9d
   react-native-image-picker: 9fff86c4fb41e84887e08d01d61bc8f2c410649f

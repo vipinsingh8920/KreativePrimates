@@ -1,5 +1,12 @@
 import React, {FC, useState} from 'react';
-import {View, Text, Image, TouchableOpacity, StyleSheet} from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import {useNavigation} from '@react-navigation/native';
@@ -10,13 +17,15 @@ import {
   responsiveWidth,
 } from 'react-native-responsive-dimensions';
 import {useAppSelector} from '../../redux/hooks';
+import {Skeleton} from '@rneui/themed';
 
 interface ProfileBodyProps {
   post: string | number;
   followers: string | number;
+  user: string | number;
 }
 
-export const ProfileBody: FC<ProfileBodyProps> = ({post, followers}) => {
+export const ProfileBody: FC<ProfileBodyProps> = ({post, followers, user}) => {
   const navigation = useNavigation();
 
   const {userData}: any = useAppSelector(state => state?.user);
@@ -29,7 +38,8 @@ export const ProfileBody: FC<ProfileBodyProps> = ({post, followers}) => {
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginTop: responsiveHeight(5),
+          marginTop:
+            Platform.OS === 'ios' ? responsiveHeight(5) : responsiveHeight(0),
         }}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -50,7 +60,7 @@ export const ProfileBody: FC<ProfileBodyProps> = ({post, followers}) => {
               color: COLORS.dark,
               fontWeight: 'bold',
             }}>
-            {item?.userName}
+            {user?.userName}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -68,35 +78,44 @@ export const ProfileBody: FC<ProfileBodyProps> = ({post, followers}) => {
       </View>
 
       <View style={styles.header}>
-        <Image
-          source={{
-            uri: item?.profile_img
-              ? item.profile_img
-              : 'https://i.pravatar.cc/150',
-          }}
-          style={styles.avatar}
-        />
-        <TouchableOpacity
-          onPress={() => navigation.navigate('EditProfileScreen')}>
-          <View
-            style={{
-              width: 30,
-              height: 30,
-              backgroundColor: COLORS.green,
-              borderRadius: 20,
-              position: 'absolute',
-              right: 20,
-              bottom: -45,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}>
-            <Feather
-              color="#fff"
-              name="edit-3"
-              size={responsiveFontSize(2.7)}
-            />
-          </View>
-        </TouchableOpacity>
+        {user?.profile_img ? (
+          <Image
+            source={{
+              uri: user?.profile_img,
+            }}
+            style={styles.avatar}
+          />
+        ) : (
+          <Skeleton
+            animation="pulse"
+            style={styles.avatar}
+            skeletonStyle={{backgroundColor: COLORS.lightGray}}
+          />
+        )}
+
+        {item?.user_id === user?.user_id && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('EditProfileScreen')}>
+            <View
+              style={{
+                width: 30,
+                height: 30,
+                backgroundColor: COLORS.green,
+                borderRadius: 20,
+                position: 'absolute',
+                right: 20,
+                bottom: -45,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}>
+              <Feather
+                color="#fff"
+                name="edit-3"
+                size={responsiveFontSize(2.7)}
+              />
+            </View>
+          </TouchableOpacity>
+        )}
 
         <View style={styles.stats}>
           <View style={styles.stat}>
@@ -114,19 +133,43 @@ export const ProfileBody: FC<ProfileBodyProps> = ({post, followers}) => {
         </View>
       </View>
 
-      <View style={styles.userInfo}>
-        {item.union_nonunion ? (
-          <Text style={styles.username}>
-            {userData?.user?.name} ({item?.union_nonunion})
+      {user ? (
+        <View style={[styles.userInfo]}>
+          {user?.union_nonunion ? (
+            <Text style={styles.username}>
+              {user?.userName} ({user?.union_nonunion})
+            </Text>
+          ) : (
+            <Text style={styles.username}>{user?.userName}</Text>
+          )}
+          <Text style={styles.bio}>
+            {user?.showTitle} | {user?.showDepartment}
           </Text>
-        ) : (
-          <Text style={styles.username}>{userData?.user?.name}</Text>
-        )}
-        <Text style={styles.bio}>
-          {item.showTitle} | {item.showDepartment}
-        </Text>
-        {/* <Text style={styles.bio}>Loves travel 🌍 | Coffee addict ☕</Text> */}
-      </View>
+          {/* <Text style={styles.bio}>Loves travel 🌍 | Coffee addict ☕</Text> */}
+        </View>
+      ) : (
+        <View style={styles.userInfo}>
+          <Skeleton
+            animation="pulse"
+            style={{
+              height: responsiveHeight(2),
+              width: responsiveWidth(40),
+              borderRadius: responsiveWidth(100),
+            }}
+            skeletonStyle={{backgroundColor: COLORS.lightGray}}
+          />
+          <Skeleton
+            animation="pulse"
+            style={{
+              height: responsiveHeight(2),
+              width: responsiveWidth(50),
+              borderRadius: responsiveWidth(100),
+              marginTop: 10,
+            }}
+            skeletonStyle={{backgroundColor: COLORS.lightGray}}
+          />
+        </View>
+      )}
     </View>
   );
 };
@@ -187,6 +230,7 @@ const styles = StyleSheet.create({
     height: responsiveWidth(24),
     borderRadius: responsiveWidth(12),
     marginRight: responsiveWidth(5),
+    backgroundColor: COLORS.lightGray,
   },
   stats: {
     flexDirection: 'row',

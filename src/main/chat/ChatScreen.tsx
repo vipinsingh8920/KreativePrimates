@@ -70,6 +70,9 @@ const includeExtra = true;
 const ChatScreen: FC<ChatScreenProps> = ({route}) => {
   const {userData}: any = useAppSelector(state => state.user);
   const param = route.params.data;
+
+  console.log('hhhhhhhhhhh',param)
+ 
   const refRBSheet: any = useRef();
   const scale = useRef(new Animated.Value(0)).current;
   const [fileVisible, setFileVisible] = useState(false);
@@ -933,7 +936,8 @@ const ChatScreen: FC<ChatScreenProps> = ({route}) => {
     <TouchableWithoutFeedback
       onPress={() => {
         Keyboard.dismiss(), setShowEmoji(false);
-      }}>
+      }}
+      style={{}}>
       {!sheetOpen ? (
         <View style={{flex: 1, backgroundColor: COLORS.white}}>
           <ChatHeader

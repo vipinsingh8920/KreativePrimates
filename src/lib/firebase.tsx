@@ -16,7 +16,6 @@ export const userSignUp = async (data: any) => {
     .get();
   if (chatCheck.docs.length == 0) {
     try {
-      console.log(data.email, data.password);
       const userCredentials = await auth().createUserWithEmailAndPassword(
         data.email,
         data.password,

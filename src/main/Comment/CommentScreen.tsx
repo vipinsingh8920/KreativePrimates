@@ -160,6 +160,7 @@ const CommentScreen = ({navigation, route}: CommentScreenProps) => {
     return showLoader && <ActivityIndicator size="large" />;
   }, []);
 
+
   return (
     <View style={{flex: 1, backgroundColor: COLORS.white}}>
       <Header name={'Comment'} />

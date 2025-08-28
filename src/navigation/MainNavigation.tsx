@@ -25,6 +25,8 @@ import GroupDetail from '../main/chat/GroupDetail';
 import EditGroup from '../main/chat/EditGroup';
 import BottomNav from './BottomTabNavigation/BottomNav';
 import JobDetails from '../main/Jobs/ViewJob/JobDetails';
+import AllJobs from '../main/Jobs/ViewJob/AllJobs';
+import TotalApplicants from '../main/Jobs/TotalApplicants.tsx/TotalApplicants';
 // import FriendProfile from '../main/FriendProfile/FriendProfile';
 
 const NativeStack = createStackNavigator<RootStackParamList>();
@@ -57,6 +59,9 @@ const MainNavigation = () => {
      <NativeStack.Screen name="GroupDetail" component={GroupDetail} />
      <NativeStack.Screen name="EditGroup" component={EditGroup} />
      <NativeStack.Screen name="JobDetails" component={JobDetails} />
+     <NativeStack.Screen name="AllJobs" component={AllJobs} />
+     <NativeStack.Screen name="TotalApplicants" component={TotalApplicants} />
+
      {/* <NativeStack.Screen name="FriendProfile" component={FriendProfile} /> */}
 
 

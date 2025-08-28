@@ -8,6 +8,7 @@ import {
   Text,
   Dimensions,
   Modal,
+  Platform,
 } from 'react-native';
 import React, {useState, memo, useEffect, useCallback, useRef} from 'react';
 import {
@@ -23,19 +24,22 @@ import {getData} from '../../lib/axios';
 import FeedItemViewer from './FeedItemViewer';
 import COLORS from '../../component/Colors';
 import AntDesign from 'react-native-vector-icons/AntDesign';
+import Loader from '../../component/Loader';
+import {Skeleton} from '@rneui/themed';
+import PostsSkeleton from './PostsSkeleton';
 
 let loaderMore = true;
 
 const {height} = Dimensions.get('window');
 
-const ImagePost = () => {
-  //pagination
+const ImagePost = ({userId,user}) => {
   const [data, setData] = useState<any>([]);
   const [skip, setSkip] = useState(1);
   const [showLoader, setShowLoader] = useState(false);
   const [showRender, setShowRender] = useState(false);
   const [mute, setMute] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0); // Track tapped index
+  const [loading, setLoading] = useState(true);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef(null);
 
   useEffect(() => {
@@ -43,37 +47,41 @@ const ImagePost = () => {
       setTimeout(() => {
         flatListRef.current.scrollToOffset({
           offset: height * currentIndex,
-          animated: false, // false to avoid scroll animation
+          animated: false,
         });
-      }, 100); // Delay allows modal + list to mount
+      }, 100);
     }
   }, [showRender]);
 
   const listFooterComponent = useCallback(() => {
     return <ActivityIndicator size="large" />;
   }, []);
-  //pagination
 
   const fetchImage = async () => {
     let query = `?page=${skip}`;
     try {
-      const image_result = await getData(`all-post-image${query}`);
-       
+      const image_result = await getData(
+        `all-post-image${query}&user_id=${userId}`,
+      );
+
       if (image_result?.data?.length == 0) {
         setShowLoader(false);
         loaderMore = false;
       }
-      if (image_result.data.length != 0) {
-        setData([...data, ...image_result.data]);
-        setSkip(skip + 1);
+      if (image_result?.data?.length !== 0) {
+        setData(prev => [...prev, ...image_result.data]);
+        setSkip(prev => prev + 1);
         setShowLoader(false);
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
+    setLoading(true);
     fetchImage();
   }, []);
 
@@ -85,7 +93,6 @@ const ImagePost = () => {
   };
 
   const imagesRender = useCallback(({item, index}) => {
-    console.log(item, index);
     return (
       <View key={`${index}`} style={{margin: 2}}>
         <TouchableOpacity
@@ -109,18 +116,12 @@ const ImagePost = () => {
     );
   }, []);
 
+
   return (
     <View style={{flex: 1}}>
-      {!data.length == 0 ? (
-        <FlatList
-          data={data}
-          renderItem={imagesRender}
-          numColumns={3}
-          onEndReached={onEndReached}
-          ListFooterComponent={showLoader && listFooterComponent}
-          // keyExtractor={item => item.id}
-        />
-      ) : (
+      {loading && <PostsSkeleton />}
+
+      {!loading && data?.length === 0 && (
         <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
           <Image
             source={require('../../assets/nopost.png')}
@@ -131,6 +132,17 @@ const ImagePost = () => {
             }}
           />
         </View>
+      )}
+
+      {!loading && data?.length > 0 && (
+        <FlatList
+          data={data}
+          renderItem={imagesRender}
+          numColumns={3}
+          onEndReached={onEndReached}
+          ListFooterComponent={showLoader && listFooterComponent}
+          key={'real'}
+        />
       )}
 
       <Modal visible={showRender} animationType="slide" transparent={true}>
@@ -161,7 +173,14 @@ const ImagePost = () => {
             renderItem={({item, index}) => (
               <IndexProvider index={index}>
                 {() => (
-                  <FeedItemViewer data={item} mute={mute} setMute={setMute} />
+                  <FeedItemViewer
+                    data={item}
+                    mute={mute}
+                    setMute={setMute}
+                    setShowRender={setShowRender}
+                    type={'image'}
+                    user={user}
+                  />
                 )}
               </IndexProvider>
             )}
@@ -179,7 +198,7 @@ const styles = StyleSheet.create({
     height: responsiveHeight(6),
     width: responsiveWidth(100),
     flexDirection: 'row',
-    marginTop: responsiveHeight(6),
+    marginTop:Platform.OS==='ios'? responsiveHeight(6):responsiveHeight(0),
   },
   posttxt: {
     color: COLORS.dark,

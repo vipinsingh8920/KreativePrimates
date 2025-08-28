@@ -40,7 +40,7 @@ const Feed = ({navigation}) => {
     setRefreshing(true);
     try {
       const postData = await getData(`home-page-post`);
-      setData(postData.data);
+      setData(postData?.data);
       setRefreshing(false);
     } catch (error) {
       setRefreshing(false);
@@ -65,6 +65,7 @@ const Feed = ({navigation}) => {
     let query = `?page=${skip}`;
     try {
       const postData = await getData(`home-page-post${query}`);
+      console.log('object',postData)
       if (postData.data.length == 0) {
         setShowLoader(false);
         loaderMore = false;
@@ -114,7 +115,14 @@ const Feed = ({navigation}) => {
             contentContainerStyle={{paddingBottom: 280}}
             renderItem={({index, item}) => (
               <IndexProvider index={index}>
-                {() => <FeedItem data={item} mute={mute} setMute={setMute} navigation={navigation}/>}
+                {() => (
+                  <FeedItem
+                    data={item}
+                    mute={mute}
+                    setMute={setMute}
+                    navigation={navigation}
+                  />
+                )}
               </IndexProvider>
             )}
           />

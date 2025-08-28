@@ -62,7 +62,6 @@ const Chat = () => {
       } else {
         comment_result = await getData(`friend-list${query}`);
       }
-
       if (comment_result?.data?.length == 0) {
         setShowLoader(false);
         setIsLoading(false);
@@ -93,9 +92,7 @@ const Chat = () => {
   const ListFooterComponent = useCallback(() => {
     return showLoader && <ActivityIndicator size="large" />;
   }, []);
-  //pagination
-
-  //pagination
+  
   const [data_online, setData_online] = useState<any>([]);
   const [skip_online, setSkip_online] = useState(1);
   const [showLoader_online, setShowLoader_online] = useState<boolean>(false);
@@ -165,7 +162,8 @@ const Chat = () => {
                   scrollEnabled={false}
                   listFooterComponent={ListFooterComponent_onine}
                   onEndReached={onEndReached_online}
-                  renderItem={({item}) => (
+                  renderItem={({item}) => {
+                    return(
                     <TouchableOpacity
                       onPress={() =>
                         navigation.navigate('ChatScreen', {data: item})
@@ -193,7 +191,7 @@ const Chat = () => {
                         }}
                       />
                     </TouchableOpacity>
-                  )}
+                  )}}
                 />
               </ScrollView>
             </View>
@@ -206,6 +204,7 @@ const Chat = () => {
               listFooterComponent={ListFooterComponent}
               onEndReached={onEndReached}
               renderItem={({item}) => {
+              
                 return (
                   <>
                     <TouchableOpacity

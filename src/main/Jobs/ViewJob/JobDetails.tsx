@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -16,8 +16,50 @@ import {
 } from 'react-native-responsive-dimensions';
 import COLORS from '../../../component/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {getData} from '../../../lib/axios';
+import {showSuccess} from '../../../component/showMessage';
+import {Skeleton} from '@rneui/themed';
+import JobDetailsSkeleton from './JobDetailSkeleton';
 
 const JobDetails = ({route, navigation}) => {
+  const [jobDetails, setJobDetails] = useState<Job>('');
+  const [loading, setLoading] = useState(false);
+  const [apply, setApply] = useState(false);
+
+  interface Job {
+    id?: number;
+    job_title?: string;
+    company?: string;
+    description?: string;
+    postedBy?: string;
+    created_at?: string;
+    applicants?: number;
+    roles?: number;
+    location?: string;
+    salary?: string;
+    logo?: string;
+    lastdate_to_apply?: string;
+  }
+
+  let jobId = route?.params?.id;
+  let page = route?.params?.page;
+
+  const GetJobDetails = async () => {
+    setLoading(true);
+    try {
+      let result = await getData(`view-job/${jobId}`);
+      setJobDetails(result?.data);
+    } catch (err) {
+      console.log('error in getting job details', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetJobDetails();
+  }, [jobId]);
+
   const job = route?.params?.job || {
     title: 'React Native Developer',
     company: 'TechNova Solutions',
@@ -33,56 +75,114 @@ const JobDetails = ({route, navigation}) => {
     lastdatetoapply: '10/10/2026',
   };
 
+  const handleApply = async () => {
+    try {
+      let result = await getData(`apply-job/${jobId}`);
+      showSuccess(result?.message);
+      setApply(true);
+    } catch (err) {
+      console.log('error on applying job', err);
+    }
+  };
+
+  const ImageSkeleton = () => {
+    return (
+      <>
+        <Skeleton animation="pulse" style={styles.logo} />
+      </>
+    );
+  };
+  console.log('object', jobDetails);
+
   return (
     <View style={styles.container}>
       <ScrollView
         contentContainerStyle={{paddingBottom: responsiveHeight(12)}}
         showsVerticalScrollIndicator={false}>
-        {/* Top Banner */}
         <LinearGradient colors={COLORS.homeGradient} style={styles.banner}>
-            <View style={{alignItems:"center",marginTop:60}}>
-          {/* Back Button */}
-          <TouchableOpacity
-            style={styles.backBtn}
-            onPress={() => navigation.goBack()}
-            activeOpacity={0.7}>
-            <Icon name="arrow-back" size={22} color={COLORS.white} />
-          </TouchableOpacity>
-          <Image source={{uri: job.logo}} style={styles.logo} />
-          <Text style={styles.jobTitle}>{job.title}</Text>
-          <Text style={styles.company}>{job.company}</Text>
+          <View style={{alignItems: 'center', marginTop: 60}}>
+            <TouchableOpacity
+              style={styles.backBtn}
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.7}>
+              <Icon name="arrow-back" size={22} color={COLORS.white} />
+            </TouchableOpacity>
+
+            <Image
+              source={{
+                uri: jobDetails?.company_logo
+                  ? jobDetails?.company_logo
+                  : 'https://cdn-icons-png.flaticon.com/512/5968/5968292.png',
+              }}
+              style={styles.logo}
+            />
+
+            <Text style={styles.jobTitle}>{jobDetails?.job_title}</Text>
+            <Text style={styles.company}>{jobDetails.company}</Text>
           </View>
         </LinearGradient>
 
-        
-        <View style={styles.infoCard}>
-          <Text style={styles.sectionTitle}>Job Overview</Text>
-          <Text style={styles.detail}>📍 Location: {job.location}</Text>
-          <Text style={styles.detail}>💰 Salary: {job.salary}</Text>
-          <Text style={styles.detail}>👤 Posted By: {job.postedBy}</Text>
-          <Text style={styles.detail}>📅 Posted On: {job.postedDate}</Text>
-          <Text style={styles.detail}>👥 Applicants: {job.applicants}</Text>
-          <Text style={styles.detail}>🛠 Roles Available: {job.roles}</Text>
-          <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-          <Text style={[styles.detail, {marginTop: 10, marginBottom: -10}]}>
-              ⏰ Last Date To Apply: 
-            </Text>
-            <Text style={[styles.detail, {marginTop: 10, marginBottom: -10}]}>
-              {job.lastdatetoapply}
-            </Text>
-          </View>
-        </View>
+        {loading ? (
+          <JobDetailsSkeleton />
+        ) : (
+          <>
+            <View style={styles.infoCard}>
+              <Text style={styles.sectionTitle}>Job Overview</Text>
+              <Text style={styles.detail}>
+                📍 Location: {jobDetails.location}
+              </Text>
+              <Text style={styles.detail}>💰 Salary: {jobDetails.salary}</Text>
+              <Text style={styles.detail}>
+                👤 Posted By:{' '}
+                {jobDetails.postedBy ? jobDetails.postedBy : 'John Doe'}
+              </Text>
+              <Text style={styles.detail}>
+                📅 Posted On: {jobDetails?.created_at?.split('T')[0]}
+              </Text>
+              <Text style={styles.detail}>
+                👥 Applicants:{' '}
+                {jobDetails.applicants ? jobDetails.applicants : job.applicants}
+              </Text>
+              <Text style={styles.detail}>
+                🛠 Roles Available:{' '}
+                {jobDetails.roles ? jobDetails.roles : job.roles}
+              </Text>
+              <View
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                <Text
+                  style={[styles.detail, {marginTop: 10, marginBottom: -10}]}>
+                  ⏰ Last Date To Apply:
+                </Text>
+                <Text
+                  style={[styles.detail, {marginTop: 10, marginBottom: -10}]}>
+                  {jobDetails?.lastdate_to_apply}
+                </Text>
+              </View>
+            </View>
 
-        {/* Description */}
-        <View style={styles.descCard}>
-          <Text style={styles.sectionTitle}>Job Description</Text>
-          <Text style={styles.description}>{job.description}</Text>
-        </View>
+            <View style={styles.descCard}>
+              <Text style={styles.sectionTitle}>Job Description</Text>
+              <Text style={styles.description}>{jobDetails?.description}</Text>
+            </View>
+          </>
+        )}
       </ScrollView>
-      {/* Apply Button */}
-      <LinearGradient colors={COLORS.homeGradient} style={styles.applyButton}>
-        <Text style={styles.applyText}>Apply Now</Text>
-      </LinearGradient>
+
+      {!page && (
+        <TouchableOpacity onPress={handleApply}>
+          <LinearGradient
+            colors={COLORS.homeGradient}
+            style={styles.applyButton}>
+            {jobDetails?.is_applied || apply ? (
+              <Text style={styles.applyText}>Applied</Text>
+            ) : (
+              <Text style={styles.applyText}>Apply Now</Text>
+            )}
+          </LinearGradient>
+        </TouchableOpacity>
+      )}
+
+      {/* <Loader visible={loading} /> */}
     </View>
   );
 };
@@ -95,14 +195,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#f6f7fb',
   },
   banner: {
-    //paddingVertical: 20,
-    //alignItems: 'center',
     borderBottomLeftRadius: 15,
     borderBottomRightRadius: 15,
   },
   backBtn: {
     position: 'absolute',
-    //top: 15,
     left: 15,
     backgroundColor: 'rgba(0,0,0,0.3)',
     borderRadius: 20,
@@ -165,14 +262,14 @@ const styles = StyleSheet.create({
   },
   applyButton: {
     position: 'absolute',
-    bottom:Platform.OS=='ios'?responsiveHeight(4):responsiveHeight(2),
+    bottom: Platform.OS == 'ios' ? responsiveHeight(4) : responsiveHeight(2),
     left: responsiveWidth(4),
     right: responsiveWidth(4),
     //paddingVertical: responsiveHeight(1.5),
-    height:responsiveHeight(5),
+    height: responsiveHeight(5),
     borderRadius: 10,
     alignItems: 'center',
-    justifyContent:"center"
+    justifyContent: 'center',
   },
   applyText: {
     color: COLORS.white,

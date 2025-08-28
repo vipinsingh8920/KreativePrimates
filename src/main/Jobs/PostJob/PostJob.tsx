@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -17,27 +17,102 @@ import Button from '../../../component/Button';
 import Header from '../../../component/Header';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import DatePicker from 'react-native-date-picker';
+import {postData} from '../../../lib/axios';
+import {useAppSelector} from '../../../redux/hooks';
+import {showError, showSuccess} from '../../../component/showMessage';
+import ImagePicker from 'react-native-image-crop-picker';
+import Loader from '../../../component/Loader';
 
-const PostJob = () => {
+const PostJob = ({navigation, pageIndex}) => {
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState('');
   const [location, setLocation] = useState('');
   const [salary, setSalary] = useState('');
+  const [roles, setRoles] = useState(1);
+  const [image, setImage] = useState('');
+  const [imageName, setImageName] = useState('');
   const [jobType, setJobType] = useState('');
   const [desc, setDesc] = useState('');
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(new Date());
   const [dropdownVisible, setDropdownVisible] = useState(false);
+  const [correctDate, setCorrectDate] = useState('2025-08-21');
+  const [loading, setLoading] = useState(false);
 
   const jobTypes = ['Full-time', 'Part-time', 'Remote', 'Contract'];
 
-  const validateForm = () => {
-    if (!title || !company || !location || !salary || !jobType || !desc) {
+  const {userData}: any = useAppSelector(state => state?.user);
+
+  let Profile_Img = userData?.user?.user_detail?.profile_img;
+
+  useEffect(() => {
+    ClearState();
+  }, [pageIndex]);
+
+  const ClearState = () => {
+    setTitle('');
+    setCompany('');
+    setLocation('');
+    setSalary('');
+    setImage('');
+    setImageName('');
+    setJobType('');
+    setDesc('');
+    setRoles(1);
+  };
+
+  const validateForm = async () => {
+    if (
+      !title ||
+      !company ||
+      !location ||
+      !salary ||
+      !jobType ||
+      !desc ||
+      !image
+    ) {
       Alert.alert('Error', 'Please fill all required fields.');
       return false;
     }
-    Alert.alert('Success', 'Job posted successfully!');
+    setLoading(true);
+    let formdata = new FormData();
+    formdata.append('job_title', title);
+    formdata.append('company', company);
+    formdata.append('location', location);
+    formdata.append('salary', salary);
+    formdata.append('job_type', jobType);
+    formdata.append('description', desc);
+    formdata.append('role_id', userData?.user?.user_detail?.title);
+    formdata.append('no_of_seat', roles);
+    formdata.append('lastdate_to_apply', correctDate); //2025-08-12
+    formdata.append('company_image', {
+      uri: `${image.path}`,
+      type: `${image.mime}`,
+      name: `${image.filename}`,
+    });
+    const result = await postData('save-job', formdata);
+    if (result.status === true) {
+      showSuccess(`${result?.message}`);
+      ClearState();
+    } else {
+      showError(`${result?.message}`);
+    }
+    setLoading(false);
     return true;
+  };
+
+  const PickImage = async () => {
+    try {
+      let result = await ImagePicker.openPicker({
+        width: 300,
+        height: 400,
+        cropping: true,
+      });
+      setImage(result);
+      setImageName(result.filename);
+    } catch (err) {
+      console.log('error in picking image', err);
+    }
   };
 
   return (
@@ -72,6 +147,26 @@ const PostJob = () => {
             onChangeText={setSalary}
             keyboardType="numeric"
           />
+          <CustomInput
+            placeholder="Total Roles *"
+            value={roles}
+            onChangeText={setRoles}
+            keyboardType="numeric"
+          />
+
+          <TouchableOpacity onPress={() => PickImage()}>
+            <CustomInput
+              placeholder="Job Profile Logo *"
+              value={imageName}
+              //onChangeText={setRoles}
+              keyboardType="numeric"
+              editable={false}
+              image
+              calendar={true}
+              onImagePress={() => PickImage()}
+            />
+          </TouchableOpacity>
+
           <TouchableOpacity onPress={() => setOpen(true)}>
             <CustomInput
               placeholder="Last Date To Apply *"
@@ -90,7 +185,6 @@ const PostJob = () => {
               onCalendarPress={() => setOpen(true)}
             />
           </TouchableOpacity>
-          {/* Dropdown */}
           <TouchableOpacity
             style={styles.dropdown}
             onPress={() => setDropdownVisible(true)}>
@@ -106,6 +200,8 @@ const PostJob = () => {
             date={date}
             onConfirm={selectedDate => {
               setOpen(false);
+              const formattedDate = selectedDate.toISOString().split('T')[0];
+              setCorrectDate(formattedDate);
               setDate(selectedDate);
             }}
             onCancel={() => setOpen(false)}
@@ -143,9 +239,11 @@ const PostJob = () => {
             onChangeText={setDesc}
             multiline
           />
-          <Button label="Post Job" onPress={validateForm} />
+          <Button label="Post Job" onPress={()=>validateForm()} loading={loading} />
+          <View style={{height: 100}} />
         </ScrollView>
       </KeyboardAvoidingView>
+      <Loader visible={loading}/>
     </View>
   );
 };

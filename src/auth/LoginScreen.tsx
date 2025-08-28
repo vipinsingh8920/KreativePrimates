@@ -47,6 +47,7 @@ const LoginScreen = ({navigation}: LoginScreenProps) => {
     }
     try {
       const results: any = await dispatch(signinUser({email, password}));
+      console.log('resulttt',results)
       if (results?.payload?.result?.status) {
         navigation.navigate('CheckCredentailsScreen');
       } else {

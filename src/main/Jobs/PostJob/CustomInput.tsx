@@ -23,6 +23,8 @@ const CustomInput = ({
   onCalendarPress,
   editable,
   label,
+  image,
+  onImagePress
 }) => {
   return (
     <View style={styles.container}>
@@ -30,12 +32,8 @@ const CustomInput = ({
         <Text style={{fontSize: responsiveFontSize(2), padding: 5}}>
           {label}
         </Text>
-      )}{' '}
-      <View
-        style={[
-          styles.inputWrapper,
-          multiline && styles.multilineWrapper, // different style for multiline
-        ]}>
+      )}
+      <View style={[styles.inputWrapper, multiline && styles.multilineWrapper]}>
         <TextInput
           style={[styles.input, multiline && styles.multilineInput]}
           placeholder={placeholder}
@@ -47,11 +45,21 @@ const CustomInput = ({
           editable={editable}
         />
         {calendar && (
-          <TouchableOpacity
-            onPress={onCalendarPress}
-            style={styles.iconWrapper}>
-            <Icon name="calendar" size={20} color={COLORS.grey} />
-          </TouchableOpacity>
+          <>
+            {image ? (
+              <TouchableOpacity
+                onPress={onImagePress}
+                style={styles.iconWrapper}>
+                <Icon name="image" size={20} color={COLORS.grey} />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                onPress={onCalendarPress}
+                style={styles.iconWrapper}>
+                <Icon name="calendar" size={20} color={COLORS.grey} />
+              </TouchableOpacity>
+            )}
+          </>
         )}
       </View>
     </View>
@@ -66,17 +74,17 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     flexDirection: 'row',
-    alignItems: 'center', // ✅ vertical center for single-line
+    alignItems: 'center',
     backgroundColor: '#fff',
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#ddd',
     paddingHorizontal: 10,
-    height: responsiveHeight(6), // single-line height
+    height: responsiveHeight(6),
   },
   multilineWrapper: {
-    alignItems: 'flex-start', // ✅ top alignment for multiline
-    height: responsiveHeight(12), // bigger height for multiline
+    alignItems: 'flex-start',
+    height: responsiveHeight(12),
     paddingVertical: 8,
   },
   input: {

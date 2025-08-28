@@ -2,11 +2,13 @@ export type RootStackParamList={
     AuthNavigation:undefined,
     MainNavigation:undefined,
     LoginScreen:undefined,
+    TotalApplicants:undefined;
     RegisterScreen:undefined,
     ForgotScreen:undefined,
     OtpScreen:{email:string},
     NewPasswordScreen:undefined,
     HomeScreen:undefined,
+    AllJobs:undefined;
     FriendProfile:undefined;
     SearchScreen:undefined,
     EditProfileScreen:undefined,

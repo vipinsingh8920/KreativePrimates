@@ -875,8 +875,6 @@
 
 // export default Swipe;
 
-
-
 import {
   View,
   Text,
@@ -953,7 +951,6 @@ const Swipe = () => {
         status: status,
       });
       setIsLoading(false);
-      console.log('fff', result);
       showSuccess(result.message);
     } catch (error) {
       console.log(error);
@@ -1034,7 +1031,6 @@ const Swipe = () => {
       const all_user_result = await getData(`get-all-user${query}`);
       console.log(`get-all-user${query}`);
       setData(all_user_result?.data);
-      console.log('hhhhhh', all_user_result);
       setIsLoading(false);
     } catch (error) {
       console.log(error);

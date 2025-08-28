@@ -11,19 +11,26 @@ import {useRoute} from '@react-navigation/native';
 
 const MyProfileScreen = () => {
   const route = useRoute();
+  const userId = route?.params?.item?.user_id;
 
   const [isloading, setIsLoading] = useState<boolean>(false);
 
   const [link, setLink] = useState(0);
   const [post, setPost] = useState(0);
+  const [user, setUser] = useState('');
 
   const countData = async () => {
     setIsLoading(true);
-    const data_result = await getData(`post-follow-following-count`);
+    const data_result = await getData(
+      `post-follow-following-count?user_id=${userId}`,
+    );
+
     setPost(data_result?.data?.all_post_count);
     setLink(data_result?.data?.link);
+    setUser(data_result?.data?.userDetail?.userdetail);
     setIsLoading(false);
   };
+
   useEffect(() => {
     countData();
   }, []);
@@ -66,11 +73,10 @@ const MyProfileScreen = () => {
   return (
     <View style={{width: '100%', height: '100%', backgroundColor: 'white'}}>
       <View style={{width: '100%', padding: 10}}>
-        <ProfileBody followers={link} post={post} />
+        <ProfileBody followers={link} post={post} user={user} />
       </View>
       <View style={{marginTop: 20}} />
-      <BottomTabView />
-      <Loader visible={isloading} />
+      <BottomTabView userId={userId} user={user}/>
     </View>
   );
 };

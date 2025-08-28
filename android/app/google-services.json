@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "484752307290",
+    "project_id": "kativeprimates",
+    "storage_bucket": "kativeprimates.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:484752307290:android:2d735e323f025d98569463",
+        "android_client_info": {
+          "package_name": "com.kreativeprimates"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcQhGPh7aj2V-wP3hU-Grw8SZwt6NKl6E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

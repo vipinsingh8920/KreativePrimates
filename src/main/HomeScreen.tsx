@@ -7,6 +7,7 @@ import {
   Easing,
   Modal,
   SafeAreaView,
+  Platform,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import {
@@ -95,7 +96,7 @@ const HomeScreen = ({navigation}: HomeScreenProps) => {
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
-            paddingTop: 45,
+            paddingTop:Platform.OS==='ios'? 45:10,
             marginHorizontal: 10,
           }}>
           <View>

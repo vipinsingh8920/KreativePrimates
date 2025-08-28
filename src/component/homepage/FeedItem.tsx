@@ -301,10 +301,6 @@
 //   },
 // });
 
-
-
-
-
 import React, {FC, memo, useCallback, useRef, useState} from 'react';
 import {
   Image,
@@ -316,7 +312,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import COLORS from '../Colors';
-import Video, {VideoRef, OnBufferData, OnVideoErrorData} from 'react-native-video';
+import Video, {
+  VideoRef,
+  OnBufferData,
+  OnVideoErrorData,
+} from 'react-native-video';
 import {
   responsiveFontSize,
   responsiveHeight,
@@ -379,7 +379,7 @@ const FeedItem: FC<feedItemProps> = ({data, mute, setMute}) => {
     );
   }, [postLikeCheck]);
 
-  
+
 
   const PostLike = async () => {
     try {
@@ -402,7 +402,6 @@ const FeedItem: FC<feedItemProps> = ({data, mute, setMute}) => {
     <Image source={{uri: thumbnail}} style={StyleSheet.absoluteFill} />
   );
 
-
   return (
     <View style={styles.container}>
       <View style={styles.card}>
@@ -411,14 +410,17 @@ const FeedItem: FC<feedItemProps> = ({data, mute, setMute}) => {
           <View style={styles.userInfo}>
             <Image
               source={{
-                uri: data.avatarurl || 'https://kreativeprimates.com/public/app_file/profile.png',
+                uri:
+                  data.avatarurl ||
+                  'https://kreativeprimates.com/public/app_file/profile.png',
               }}
               style={styles.avatar}
             />
             <View>
               <Text style={styles.name}>{data.name}</Text>
               <Text style={styles.subText}>
-                {data.department || 'Department'} • {data.category || 'Category'}
+                {data?.show_title || 'Category'} •{' '}
+                {data?.department || 'Department'}
               </Text>
               <Text style={styles.time}>{data.posttime}</Text>
             </View>
@@ -440,7 +442,7 @@ const FeedItem: FC<feedItemProps> = ({data, mute, setMute}) => {
                   />
                 ) : (
                   <>
-                    <Thumbnail thumbnail={`${data.thumbnail}`} />
+                    <Thumbnail thumbnail={`${data?.thumbnail}`} />
                     <Video
                       paused={!isFocused ? true : !isInCenter}
                       ref={VideoPlayer}
@@ -468,20 +470,20 @@ const FeedItem: FC<feedItemProps> = ({data, mute, setMute}) => {
           </TouchableOpacity>
 
           <TouchableOpacity
-            onPress={() => navigation.navigate('CommentScreen', {
-              item: data?.postId,
-              profileImg: data?.avatarurl
-            })}
-            style={styles.action}
-          >
+            onPress={() =>
+              navigation.navigate('CommentScreen', {
+                item: data?.postId,
+                profileImg: data?.avatarurl,
+              })
+            }
+            style={styles.action}>
             <Icon name="chatbubble-outline" size={24} color={COLORS.black} />
             <Text style={styles.actionText}>{data.comment} Comments</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.action}
-            onPress={() => SharePost(data.url, data.posttext, data.postId)}
-          >
+            onPress={() => SharePost(data.url, data.posttext, data.postId)}>
             <Icon name="arrow-redo-outline" size={24} color={COLORS.black} />
             <Text style={styles.actionText}>{data.share} Shares</Text>
           </TouchableOpacity>
@@ -517,7 +519,11 @@ const styles = StyleSheet.create({
   },
   userInfo: {flexDirection: 'row', alignItems: 'center'},
   avatar: {width: 50, height: 50, borderRadius: 25, marginRight: 10},
-  name: {fontSize: responsiveFontSize(2.1), fontWeight: 'bold', color: COLORS.black},
+  name: {
+    fontSize: responsiveFontSize(2.1),
+    fontWeight: 'bold',
+    color: COLORS.black,
+  },
   subText: {fontSize: responsiveFontSize(1.5), color: COLORS.grey},
   time: {fontSize: responsiveFontSize(1.4), color: COLORS.grey},
   content: {marginTop: 8},

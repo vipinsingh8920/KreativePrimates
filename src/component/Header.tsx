@@ -1,4 +1,4 @@
-import {StyleSheet, TouchableOpacity, Text, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, Text, View, Platform} from 'react-native';
 import React, {FC} from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {title, greytext} from './homepage/Fonts';
@@ -16,7 +16,7 @@ interface HeaderProps {
   search: boolean;
   back: boolean;
   modal: boolean;
-  setSheetOpen:(open: boolean) => void;
+  setSheetOpen: (open: boolean) => void;
 }
 const Header: FC<HeaderProps> = ({name, search, back, modal, setSheetOpen}) => {
   const navigation = useNavigation();
@@ -27,7 +27,7 @@ const Header: FC<HeaderProps> = ({name, search, back, modal, setSheetOpen}) => {
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
-            paddingTop: 45,
+            paddingTop: Platform.OS === 'ios' ? 45 : 5,
             paddingHorizontal: 10,
           }}>
           {back ? (
